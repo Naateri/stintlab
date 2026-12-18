@@ -23,8 +23,9 @@ Después: abrirla a cualquier equipo.
   ritmo nocturno, carga de gasolina justa en el último stint, re-plan desde estado en vivo.
 - Rivales: perfil por auto (stint típico, vueltas a la próxima parada, parada típica, cambio de piloto,
   ritmo por piloto), gap en pista y `battle_verdict` con bloqueo en pista antes de la primera parada.
-- Agente pyirsdk + Tracker + sinks (JSONL y Supabase con cola de reintento).
-- Simulador para probar el tablero sin iRacing. 13 tests pasando.
+- Agente pyirsdk + Tracker + sinks (JSONL y Supabase en hilo aparte, cola de reintento, team_state a 1 Hz).
+- Tablero avisa si el agente dejó de mandar datos (`updated_at` vía trigger en Supabase).
+- Simulador para probar el tablero sin iRacing. 19 tests pasando.
 
 ## Por verificar con iRacing real (prioridad alta)
 1. ¿`FuelLevel` está disponible cuando estás conectado como crew/spectator del auto del equipo, o

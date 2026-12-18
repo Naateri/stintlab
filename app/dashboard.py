@@ -17,7 +17,7 @@ from pathlib import Path
 import pandas as pd
 import streamlit as st
 
-from stintlab.board import driven_by_driver, rivals_table
+from stintlab.board import agent_staleness, driven_by_driver, rivals_table
 from stintlab.core import RaceState, plan_race, plan_table
 from stintlab.io import load_scenario
 
@@ -88,6 +88,12 @@ laps, stops, team = load_supabase(session_id) if source == "Supabase" else load_
 if not team:
     st.warning("Todavía no hay estado del equipo. ¿Está corriendo el agente?")
     st.stop()
+
+age_s, agent_status = agent_staleness(team.get("updated_at")) if source == "Supabase" else (None, "desconocido")
+if agent_status == "caido":
+    st.error(f"⚠️ El agente no manda datos hace {age_s / 60:.1f} min. Revisar la PC con iRacing o activar el respaldo.")
+elif agent_status == "lento":
+    st.warning(f"El agente no manda datos hace {age_s:.0f} s (¿internet lento?).")
 
 rivals = rivals_table(laps, stops, team["car_idx"])
 time_left_h = (team.get("time_remain") or 0) / 3600

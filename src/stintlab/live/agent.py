@@ -66,8 +66,22 @@ def run(car_number: str | None, hz: float, use_supabase: bool, out_dir: str) -> 
     import irsdk  # pyirsdk: solo Windows con iRacing abierto
 
     ir = irsdk.IRSDK()
+    sinks: list = []   # _loop la llena en cada sesión; aquí la cerramos al salir
+    try:
+        _loop(ir, car_number, hz, use_supabase, out_dir, sinks)
+    finally:
+        log.info("Cerrando: subiendo lo que quede en cola...")
+        _close(sinks)
+
+
+def _close(sinks) -> None:
+    for s in sinks:
+        if hasattr(s, "close"):
+            s.close()
+
+
+def _loop(ir, car_number, hz, use_supabase, out_dir, sinks: list) -> None:
     tracker: Tracker | None = None
-    sinks = []
     last_info_update = -1
     drivers: dict[int, dict] = {}
     session_id = None
@@ -86,9 +100,11 @@ def run(car_number: str | None, hz: float, use_supabase: bool, out_dir: str) -> 
             last_info_update = ir.session_info_update
             sid = str((ir["WeekendInfo"] or {}).get("SubSessionID", "local"))
             if sid != session_id:
+                _close(sinks)
+                sinks.clear()
                 session_id = sid
                 tracker = Tracker(team_car_idx=find_team_car(ir, drivers, car_number))
-                sinks = [JsonlSink(out_dir, session_id)]
+                sinks.append(JsonlSink(out_dir, session_id))
                 if use_supabase:
                     sinks.append(SupabaseSink())
                 log.info("Sesión %s, auto del equipo idx=%s", session_id, tracker.team_car_idx)

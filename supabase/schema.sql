@@ -43,6 +43,18 @@ create table if not exists team_state (
   updated_at    timestamptz default now()
 );
 
+-- updated_at se refresca en cada upsert (con hora del servidor): el tablero lo usa para saber
+-- si el agente sigue vivo. Sin esto, "default now()" solo aplica al insertar la primera vez.
+create or replace function touch_updated_at() returns trigger language plpgsql as $$
+begin
+  new.updated_at := now();
+  return new;
+end $$;
+
+drop trigger if exists team_state_touch on team_state;
+create trigger team_state_touch before insert or update on team_state
+  for each row execute function touch_updated_at();
+
 create index if not exists laps_session_car on laps (session_id, car_idx);
 
 alter table laps       enable row level security;

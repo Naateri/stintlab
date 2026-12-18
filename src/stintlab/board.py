@@ -1,6 +1,8 @@
 """Lógica del tablero (sin Streamlit, testeable): tabla de rivales y veredictos."""
 from __future__ import annotations
 
+from datetime import datetime, timezone
+
 from .core import battle_verdict, car_profile, gap_s
 
 
@@ -56,6 +58,22 @@ def rivals_table(
         rows.append(row)
     rows.sort(key=lambda r: abs(r["gap_s"]))
     return rows
+
+
+def agent_staleness(
+    updated_at: str | None,
+    now: datetime | None = None,
+    slow_s: float = 15.0,
+    down_s: float = 60.0,
+) -> tuple[float | None, str]:
+    """Hace cuánto llegó el último estado del agente: (segundos, "ok" | "lento" | "caido" | "desconocido")."""
+    if not updated_at:
+        return None, "desconocido"
+    t = datetime.fromisoformat(updated_at.replace("Z", "+00:00"))
+    if t.tzinfo is None:
+        t = t.replace(tzinfo=timezone.utc)
+    age = round(((now or datetime.now(timezone.utc)) - t).total_seconds(), 1)
+    return age, "ok" if age < slow_s else "lento" if age < down_s else "caido"
 
 
 def driven_by_driver(laps: list[dict], car_idx: int) -> dict[str, float]:
