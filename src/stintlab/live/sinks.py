@@ -11,6 +11,19 @@ from pathlib import Path
 log = logging.getLogger(__name__)
 
 
+def load_env_file(path: str | Path = ".env") -> None:
+    """Carga KEY=valor de un archivo .env a os.environ (sin pisar variables ya definidas)."""
+    p = Path(path)
+    if not p.exists():
+        return
+    for line in p.read_text(encoding="utf-8").splitlines():
+        line = line.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        k, v = line.split("=", 1)
+        os.environ.setdefault(k.strip(), v.strip().strip('"').strip("'"))
+
+
 class JsonlSink:
     """Graba todo a disco. Es el respaldo si se cae internet y la data para analizar después."""
 

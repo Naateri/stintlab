@@ -12,7 +12,7 @@ import argparse
 import logging
 import time
 
-from .sinks import JsonlSink, SupabaseSink
+from .sinks import JsonlSink, SupabaseSink, load_env_file
 from .tracker import Tracker
 
 log = logging.getLogger("stintlab.agent")
@@ -123,6 +123,7 @@ def main() -> None:
     p.add_argument("--no-supabase", action="store_true", help="Solo grabar en disco")
     p.add_argument("--out", default="recordings", help="Carpeta de grabaciones locales")
     a = p.parse_args()
+    load_env_file()
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
     run(a.car_number, a.hz, not a.no_supabase, a.out)
 

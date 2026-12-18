@@ -104,3 +104,16 @@ def test_agent_staleness():
     assert agent_staleness(None, now) == (None, "desconocido")
     # Supabase devuelve timestamptz como "2027-01-30T11:59:55.123456+00:00"
     assert agent_staleness("2027-01-30T11:59:55.5+00:00", now)[1] == "ok"
+
+
+def test_load_env_file_no_pisa_variables_existentes(tmp_path, monkeypatch):
+    from stintlab.live.sinks import load_env_file
+
+    f = tmp_path / ".env"
+    f.write_text('# comentario\nSTL_A=uno\nSTL_B="dos"\n\nSTL_C=tres\n', encoding="utf-8")
+    monkeypatch.setenv("STL_C", "ya-estaba")
+    monkeypatch.delenv("STL_A", raising=False)
+    monkeypatch.delenv("STL_B", raising=False)
+    load_env_file(f)
+    import os
+    assert (os.environ["STL_A"], os.environ["STL_B"], os.environ["STL_C"]) == ("uno", "dos", "ya-estaba")

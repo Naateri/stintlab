@@ -1,6 +1,7 @@
 """Simulador de sesión para probar el tablero sin iRacing (corre en Mac).
 
     python -m stintlab.live.simulate --hours 3 --out recordings
+    python -m stintlab.live.simulate --hours 1 --speed 10 --supabase   # sube a Supabase, 10x tiempo real
 
 Genera autos con ritmo, consumo y stints distintos, pasa snapshots sintéticos
 por el mismo Tracker que usa el agente y graba como si fuera una sesión real.
@@ -8,9 +9,11 @@ por el mismo Tracker que usa el agente y graba como si fuera una sesión real.
 from __future__ import annotations
 
 import argparse
+import logging
 import random
+import time
 
-from .sinks import JsonlSink
+from .sinks import JsonlSink, SupabaseSink, load_env_file
 from .tracker import Tracker
 
 
@@ -73,12 +76,27 @@ def main() -> None:
     p.add_argument("--hours", type=float, default=3.0)
     p.add_argument("--cars", type=int, default=6)
     p.add_argument("--out", default="recordings")
+    p.add_argument("--session", default="simulada", help="session_id con el que se graba")
+    p.add_argument("--speed", type=float, default=0, help="Veces tiempo real (0 = lo más rápido posible)")
+    p.add_argument("--supabase", action="store_true", help="Subir también a Supabase (lee .env)")
     a = p.parse_args()
-    sink = JsonlSink(a.out, "simulada")
-    for i, ev in enumerate(simulate(a.hours, a.cars)):
-        if ev["laps"] or ev["stops"] or i % 30 == 0:
-            sink.publish("simulada", ev)
-    print(f"Listo: {a.out}/simulada")
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
+    sinks = [JsonlSink(a.out, a.session)]
+    if a.supabase:
+        load_env_file()
+        sinks.append(SupabaseSink())
+    try:
+        for i, ev in enumerate(simulate(a.hours, a.cars)):
+            if ev["laps"] or ev["stops"] or i % 30 == 0 or a.speed:
+                for s in sinks:
+                    s.publish(a.session, ev)
+            if a.speed:
+                time.sleep(1.0 / a.speed)
+    finally:
+        for s in sinks:
+            if hasattr(s, "close"):
+                s.close()
+    print(f"Listo: {a.out}/{a.session}")
 
 
 if __name__ == "__main__":
