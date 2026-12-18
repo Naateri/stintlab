@@ -1,0 +1,12 @@
+{
+  "_nota": "NÚMEROS FICTICIOS. Reemplazar con datos de práctica. Los nombres deben coincidir con el UserName de iRacing para el re-plan en vivo.",
+  "car": {"tank_l": 88.0, "fuel_per_lap_l": 2.95, "base_lap_s": 96.5, "tire_stints": 2, "reserve_laps": 0.5},
+  "pit": {"lane_loss_s": 32.0, "fuel_rate_l_per_s": 2.4, "tires_s": 24.0, "driver_swap_s": 28.0, "work_in_parallel": true},
+  "rules": {"duration_s": 86400, "max_continuous_s": 14400, "min_share": 0.15, "night_window_h": [5.5, 17.5]},
+  "drivers": [
+    {"name": "Renato Postigo", "pace_delta_s": 0.0, "night_pace_delta_s": 0.6},
+    {"name": "Piloto 2", "pace_delta_s": 0.4, "night_pace_delta_s": 0.9, "fuel_factor": 1.02},
+    {"name": "Piloto 3", "pace_delta_s": 0.7, "available": [[0, 10], [16, 24]]},
+    {"name": "Piloto 4", "pace_delta_s": 0.9, "fuel_factor": 0.98, "available": [[4, 20]]}
+  ]
+}
