@@ -5,3 +5,4 @@ __pycache__/
 .streamlit/secrets.toml
 recordings/
 .pytest_cache/
+examples/
